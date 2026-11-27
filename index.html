@@ -1,0 +1,919 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPK-OSISKu</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+:root {
+  --navy:#202d73;
+  --blue:#3e58b5;
+  --gold:#f1ce4c;
+  --bg:#f4f6fc;
+  --ink:#202744;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+.app {min-height:100vh;display:grid;grid-template-columns:225px 1fr}
+.sidebar {background:linear-gradient(160deg,#18245f,#3d51a2);color:white;padding:22px 14px}
+.brand {font-size:20px;font-weight:bold;margin-bottom:30px}
+.brand span {color:var(--gold)}
+.nav button {
+  display:block;width:100%;padding:13px;margin:5px 0;
+  border:0;border-radius:10px;background:transparent;
+  color:white;text-align:left;font-weight:bold
+}
+.nav button:hover,.nav button.active {background:#ffffff30}
+.main {padding:25px;min-width:0}
+header {display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+header h1 {margin:5px 0;font-size:25px}
+header small {color:#78819a}
+.hero {
+  padding:30px;border-radius:18px;color:white;min-height:200px;
+  display:flex;align-items:end;
+  background:linear-gradient(90deg,#17245bee,#334a9a99),
+  url('https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1400&q=80') center/cover
+}
+.hero h2 {font-size:34px;margin:10px 0}
+.hero p {color:#e1e7ff}
+.gold {color:var(--gold)}
+.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}
+.stat,.panel,.tile,.person,.archive {
+  background:white;border:1px solid #e5e9f2;
+  border-radius:14px;padding:16px
+}
+.stat strong {display:block;font-size:28px;margin:7px 0}
+.stat small,.muted {color:#78819a}
+.quick {display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile {text-align:left;border:1px solid #e5e9f2;color:var(--blue)}
+.tile b,.tile small {display:block;margin-top:8px}
+.tile small {color:#78819a}
+.panel {margin-bottom:14px}
+h3 {margin-top:0}
+label {display:block;font-size:12px;font-weight:bold;margin:12px 0 6px}
+input,select,textarea {
+  width:100%;padding:11px;border:1px solid #dce2ef;
+  border-radius:9px;background:white
+}
+.btn {padding:11px 15px;border:0;border-radius:9px;background:var(--blue);color:white;font-weight:bold}
+.btn.goldbtn {background:var(--gold);color:#28234b}
+.btn.soft {background:#edf1ff;color:var(--blue)}
+.btn.red {background:#fff0f0;color:#aa3434}
+.btn:disabled {opacity:.5}
+.row {display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row>div {flex:1;min-width:150px}
+.twocol {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.reader {background:#101a46;color:white;padding:15px;border-radius:12px;min-height:220px;margin:12px 0}
+.memberlist {display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.person {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.person small,.archive small {display:block;color:#78819a;margin-top:5px;font-size:11px}
+.qr {width:86px;height:86px;flex:none}
+.tools {display:flex;gap:10px;margin:12px 0}
+.tools>* {flex:1}
+.archivehead {background:white;padding:17px;border-radius:14px;margin-bottom:14px}
+.archive {display:flex;justify-content:space-between;gap:10px;margin:9px 0}
+.archive p {white-space:pre-wrap;font-size:13px}
+.tag {background:#edf1ff;color:var(--blue);padding:5px 9px;border-radius:20px;font-size:10px}
+.notice {display:none;padding:12px;border-radius:9px;background:#e7f7ed;color:#176c45;margin-bottom:12px}
+.notice.show {display:block}
+.notice.bad {background:#fff0f0;color:#a32e2e}
+.tablewrap {overflow:auto;margin-top:12px}
+table {border-collapse:collapse;width:100%;min-width:500px}
+td,th {padding:11px;border-bottom:1px solid #e5e9f2;text-align:left;font-size:12px}
+th {background:#f8f9fc;color:#78819a}
+.empty {text-align:center;padding:20px;color:#78819a}
+.footnote {font-size:11px;color:#78819a;margin-top:20px}
+.mobile {display:none}
+@media(max-width:850px) {
+ .app {grid-template-columns:65px 1fr}
+ .sidebar {padding:15px 6px}
+ .brand {font-size:0;text-align:center}
+ .brand span {font-size:20px}
+ .nav button {text-align:center;font-size:17px;padding:13px 3px}
+ .nav button span {display:none}
+ .stats {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:580px) {
+ .app {display:block;padding-bottom:65px}
+ .sidebar {display:none}
+ .main {padding:14px 12px}
+ .hero {min-height:180px;padding:20px}
+ .hero h2 {font-size:27px}
+ .quick {grid-template-columns:repeat(2,1fr)}
+ .twocol,.memberlist {grid-template-columns:1fr}
+ .mobile {
+  display:flex;position:fixed;bottom:0;left:0;right:0;
+  justify-content:space-around;background:white;
+  border-top:1px solid #ddd;padding:8px;z-index:5
+ }
+ .mobile button {border:0;background:white;color:var(--blue)}
+ .mobile small {display:block;font-size:9px}
+ .archive {display:block}
+}
+</style>
+</head>
+
+<body>
+<div id="app"></div>
+
+<script>
+// ======================================
+// DATA AWAL 35 ANGGOTA
+// ======================================
+
+const INITIAL_MEMBERS = [
+["MPKOS-001","Salsa Bila","X-A"],
+["MPKOS-002","Wisnu Dwi K. Z.","X-A"],
+["MPKOS-003","Sella Rachma Letisya","X-B"],
+["MPKOS-004","Himaya Kamila","X-C"],
+["MPKOS-005","Karuniya","X-C"],
+["MPKOS-006","Amelia Febrianisya Putri","X-C"],
+["MPKOS-007","Muhamad Rif'ad Al-Mubaroq","X-C"],
+["MPKOS-008","Haura' Hilyatul Dafan","X-D"],
+["MPKOS-009","Adhe Nadhifatus Sani","X-D"],
+["MPKOS-010","Clara Novabel Radhista","X-E"],
+["MPKOS-011","Beny Rahma Dani","X-E"],
+["MPKOS-012","M Kholikul Ariskian Ahlisin","X-E"],
+["MPKOS-013","Alif Ardiansyah","X-F"],
+["MPKOS-014","Zeva Faisya Putri","X-F"],
+["MPKOS-015","Yurisa Amelya","X-G"],
+["MPKOS-016","Tsalista Ayu Ramadhani Rinata","X-H"],
+["MPKOS-017","Sabrina Roviannisa","X-H"],
+["MPKOS-018","Mochammad Hafiedz Syahrizal","X-H"],
+["MPKOS-019","Almyra Ramadani","X-H"],
+["MPKOS-020","Amadea Az Zahra Amanalloh","XI-A"],
+["MPKOS-021","Sabrira Maisayu Nabila","XI-A"],
+["MPKOS-022","Sofy Ayunda Putri","XI-A"],
+["MPKOS-023","Quthrotunnada Mauliya Fasya","XI-A"],
+["MPKOS-024","Puji Anggi Citra Rahelia","XI-A"],
+["MPKOS-025","Siti Syafa'atul Rofitri","XI-A"],
+["MPKOS-026","Zylzalla Ceasa Novra Azahra W.","XI-B"],
+["MPKOS-027","Davi Satria Yuda P","XI-B"],
+["MPKOS-028","Aliyah Alimatus Sakinah","XI-B"],
+["MPKOS-029","Odingli Olifia Prasetyo","XI-C"],
+["MPKOS-030","Kingshe Joy Moriyel Junaedi","XI-C"],
+["MPKOS-031","Fransisca Anggita Febriyanto","XI-C"],
+["MPKOS-032","Muhammad Aditya Arianto","XI-C"],
+["MPKOS-033","Ziya Oki Ananta Santi","XI-D"],
+["MPKOS-034","Muhammad Azka Ainuz Zamzami","XI-E"],
+["MPKOS-035","Asma Maulidia Tuzahra","XI-E"]
+].map(x=>({code:x[0],name:x[1],class:x[2]}));
+
+// ======================================
+// PENYIMPANAN BROWSER
+// ======================================
+
+const STORAGE_KEY = "mpk-osisku-local-v1";
+
+function emptyData() {
+ return {
+  members:INITIAL_MEMBERS,
+  sessions:[],
+  records:[],
+  archives:[]
+ };
+}
+
+function loadData() {
+ try {
+  const data=JSON.parse(localStorage.getItem(STORAGE_KEY));
+  return data && data.members ? data : emptyData();
+ } catch {
+  return emptyData();
+ }
+}
+
+let db=loadData();
+let page="dashboard";
+let activeSession=null;
+let scanner=null;
+
+function saveData() {
+ try {
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(db));
+  return true;
+ } catch(e) {
+  alert("Penyimpanan penuh. Hapus arsip besar atau buat backup.");
+  return false;
+ }
+}
+
+function esc(value) {
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function today() {
+ return new Date().toLocaleDateString("sv-SE");
+}
+
+function formatDate(date) {
+ return new Date(date+"T00:00:00").toLocaleDateString("id-ID",{
+  day:"2-digit",month:"long",year:"numeric"
+ });
+}
+
+function notify(message,bad=false) {
+ const el=document.getElementById("notice");
+ if(!el)return;
+ el.textContent=message;
+ el.className="notice show"+(bad?" bad":"");
+ setTimeout(()=>el.className="notice",3000);
+}
+
+function stopScanner() {
+ if(scanner) {
+  scanner.stop().catch(()=>{});
+  scanner=null;
+ }
+}
+
+// ======================================
+// NAVIGASI
+// ======================================
+
+function shell() {
+ document.getElementById("app").innerHTML=`
+ <div class="app">
+  <aside class="sidebar">
+   <div class="brand"><span>✦</span> MPK-OSISKu</div>
+   <nav class="nav">
+    <button onclick="go('dashboard')">▦ <span>Dashboard</span></button>
+    <button onclick="go('presensi')">▣ <span>Presensi</span></button>
+    <button onclick="go('arsip')">📁 <span>Lemari Arsip</span></button>
+    <button onclick="go('anggota')">♙ <span>Data Anggota</span></button>
+    <button onclick="go('rekap')">▥ <span>Rekap Presensi</span></button>
+   </nav>
+  </aside>
+
+  <main class="main">
+   <header>
+    <div>
+     <small>NAWASENA • MPK & OSIS</small>
+     <h1 id="title">Dashboard</h1>
+    </div>
+    <span>✦ Organisasi</span>
+   </header>
+   <div id="notice" class="notice"></div>
+   <section id="view"></section>
+   <p class="footnote">MPK-OSISKu • Penyimpanan lokal browser</p>
+  </main>
+ </div>
+
+ <nav class="mobile">
+  <button onclick="go('dashboard')">▦<small>Home</small></button>
+  <button onclick="go('presensi')">▣<small>Presensi</small></button>
+  <button onclick="go('arsip')">📁<small>Arsip</small></button>
+  <button onclick="go('anggota')">♙<small>Anggota</small></button>
+  <button onclick="go('rekap')">▥<small>Rekap</small></button>
+ </nav>`;
+ go(page);
+}
+
+function go(p) {
+ stopScanner();
+ page=p;
+
+ const titles={
+  dashboard:"Dashboard",
+  presensi:"Presensi Kegiatan",
+  arsip:"Arsip MPKOSISKu",
+  anggota:"Data Anggota",
+  rekap:"Rekap Presensi"
+ };
+
+ document.getElementById("title").textContent=titles[p];
+
+ const view=document.getElementById("view");
+
+ if(p==="dashboard") view.innerHTML=dashboardPage();
+ if(p==="presensi") view.innerHTML=attendancePage();
+ if(p==="anggota") view.innerHTML=memberPage();
+ if(p==="arsip") view.innerHTML=archivePage();
+ if(p==="rekap") view.innerHTML=recapPage();
+
+ if(p==="presensi") bindAttendance();
+ if(p==="anggota") drawMembers();
+ if(p==="arsip") bindArchives();
+}
+
+// ======================================
+// DASHBOARD
+// ======================================
+
+function dashboardPage() {
+ const hadir=db.records.filter(x=>x.status==="Hadir").length;
+
+ return `
+ <div class="hero">
+  <div>
+   <span class="gold">NAWASENA • MPK & OSIS</span>
+   <h2>Selamat datang di<br>MPK-OSISKu 👋</h2>
+   <p>Satu ruang untuk administrasi organisasi.</p>
+  </div>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><small>Anggota</small><strong>${db.members.length}</strong></div>
+  <div class="stat"><small>Sesi kegiatan</small><strong>${db.sessions.length}</strong></div>
+  <div class="stat"><small>Hadir tercatat</small><strong>${hadir}</strong></div>
+  <div class="stat"><small>Arsip</small><strong>${db.archives.length}</strong></div>
+ </div>
+
+ <h3>Akses cepat</h3>
+ <div class="quick">
+  <button class="tile" onclick="go('presensi')">▣<b>Presensi</b><small>Buat sesi dan scan QR</small></button>
+  <button class="tile" onclick="go('arsip')">📁<b>Lemari Arsip</b><small>Simpan dokumen</small></button>
+  <button class="tile" onclick="go('anggota')">♙<b>Data Anggota</b><small>QR setiap anggota</small></button>
+  <button class="tile" onclick="go('rekap')">▥<b>Rekap Presensi</b><small>Lihat kegiatan</small></button>
+ </div>
+
+ <div class="panel" style="margin-top:15px">
+  <h3>Cadangan data</h3>
+  <p class="muted">Unduh backup secara berkala agar data tidak hilang.</p>
+  <button class="btn" onclick="backupData()">Unduh Backup</button>
+  <label class="btn soft" style="display:inline-block">
+   Pulihkan Backup
+   <input type="file" accept=".json" onchange="restoreData(this)" hidden>
+  </label>
+ </div>`;
+}
+
+// ======================================
+// PRESENSI
+// ======================================
+
+function attendancePage() {
+ return `
+ <div class="panel">
+  <h3>① Buat sesi presensi</h3>
+  <p class="muted">Tanggal dan keterangan kegiatan wajib diisi.</p>
+
+  <form id="sessionForm" class="row">
+   <div>
+    <label>Tanggal kegiatan</label>
+    <input name="date" type="date" value="${today()}" required>
+   </div>
+   <div>
+    <label>Keterangan kegiatan</label>
+    <input name="title" placeholder="Contoh: Rapat rutin MPK-OSIS" required maxlength="120">
+   </div>
+   <button class="btn">Buat sesi</button>
+  </form>
+
+  <p class="muted">
+   ${activeSession
+    ? "Sesi aktif: "+esc(activeSession.title)+" • "+formatDate(activeSession.date)
+    : "Belum ada sesi aktif."}
+  </p>
+ </div>
+
+ <div class="twocol">
+  <div class="panel" style="background:#19275f;color:white">
+   <h3>② Scanner QR</h3>
+   <div class="reader" id="reader">
+    Scanner akan aktif setelah sesi dibuat.
+   </div>
+   <button id="scanBtn" class="btn goldbtn" ${activeSession?"":"disabled"}>
+    Aktifkan kamera
+   </button>
+   <p style="font-size:11px;color:#d8defa">
+    Kamera memerlukan izin dan koneksi HTTPS.
+   </p>
+  </div>
+
+  <div class="panel">
+   <h3>Presensi manual</h3>
+   <form id="manualForm">
+    <label>Pilih anggota</label>
+    <select name="member" required>
+     <option value="">Pilih anggota</option>
+     ${db.members.map(m=>`
+      <option value="${m.code}">${esc(m.name)} — ${esc(m.class)}</option>
+     `).join("")}
+    </select>
+
+    <label>Status</label>
+    <select name="status">
+     <option>Hadir</option>
+     <option>Izin</option>
+     <option>Sakit</option>
+     <option>Alfa</option>
+    </select>
+
+    <button class="btn" style="width:100%;margin-top:15px" ${activeSession?"":"disabled"}>
+     Simpan presensi
+    </button>
+   </form>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Catatan sesi aktif</h3>
+  <div id="sessionRows">
+   ${activeSession?sessionRows():"Buat sesi untuk mulai mencatat presensi."}
+  </div>
+ </div>`;
+}
+
+function bindAttendance() {
+ document.getElementById("sessionForm").onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+
+  activeSession={
+   id:crypto.randomUUID(),
+   date:f.get("date"),
+   title:f.get("title").trim(),
+   created:new Date().toISOString()
+  };
+
+  db.sessions.unshift(activeSession);
+  saveData();
+  notify("Sesi presensi berhasil dibuat.");
+  go("presensi");
+ };
+
+ document.getElementById("manualForm").onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  recordAttendance(f.get("member"),f.get("status"),"Manual");
+ };
+
+ document.getElementById("scanBtn").onclick=async()=>{
+  if(!activeSession)return;
+
+  try {
+   scanner=new Html5Qrcode("reader");
+
+   await scanner.start(
+    {facingMode:"environment"},
+    {fps:10,qrbox:{width:220,height:220}},
+    decoded=>{
+     const member=db.members.find(m=>m.code===decoded.trim());
+
+     if(!member) {
+      notify("QR tidak dikenali.",true);
+      return;
+     }
+
+     recordAttendance(member.code,"Hadir","QR");
+    }
+   );
+
+   document.getElementById("scanBtn").textContent="Kamera aktif";
+  } catch(error) {
+   notify("Kamera gagal dibuka. Periksa izin kamera dan HTTPS.",true);
+  }
+ };
+}
+
+function recordAttendance(code,status,method) {
+ if(!activeSession)return notify("Buat sesi terlebih dahulu.",true);
+
+ if(db.records.some(r=>r.session===activeSession.id&&r.code===code)) {
+  return notify("Anggota sudah tercatat pada sesi ini.",true);
+ }
+
+ const member=db.members.find(m=>m.code===code);
+ if(!member)return notify("Anggota tidak ditemukan.",true);
+
+ db.records.unshift({
+  id:crypto.randomUUID(),
+  session:activeSession.id,
+  code,
+  status,
+  method,
+  time:new Date().toISOString()
+ });
+
+ saveData();
+
+ notify(status==="Hadir"?"MANTAP! "+member.name:"Presensi berhasil disimpan.");
+
+ const rows=document.getElementById("sessionRows");
+ if(rows)rows.innerHTML=sessionRows();
+}
+
+function sessionRows() {
+ const records=db.records.filter(r=>r.session===activeSession?.id);
+
+ return `
+ <b>${esc(activeSession.title)}</b>
+ • ${formatDate(activeSession.date)}
+
+ <div class="tablewrap">
+ <table>
+ <thead>
+  <tr><th>Nama</th><th>Kelas</th><th>Metode</th><th>Status</th><th>Waktu</th></tr>
+ </thead>
+ <tbody>
+ ${records.map(r=>{
+  const m=db.members.find(x=>x.code===r.code);
+  return `
+   <tr>
+    <td>${esc(m?.name||r.code)}</td>
+    <td>${esc(m?.class||"")}</td>
+    <td>${r.method}</td>
+    <td>${r.status}</td>
+    <td>${new Date(r.time).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</td>
+   </tr>`;
+ }).join("")||'<tr><td colspan="5">Belum ada presensi.</td></tr>'}
+ </tbody>
+ </table>
+ </div>`;
+}
+
+// ======================================
+// DATA ANGGOTA DAN QR CODE
+// ======================================
+
+function memberPage() {
+ return `
+ <div class="tools">
+  <input id="memberSearch" placeholder="Cari nama atau kode anggota...">
+  <select id="classFilter">
+   <option value="">Semua kelas</option>
+   ${[...new Set(db.members.map(m=>m.class))].map(c=>`<option>${esc(c)}</option>`).join("")}
+  </select>
+ </div>
+
+ <div class="memberlist" id="memberlist">
+  ${db.members.map(memberCard).join("")}
+ </div>`;
+}
+
+function memberCard(m) {
+ return `
+ <article class="person">
+  <div>
+   <b>${esc(m.name)}</b>
+   <small>${esc(m.class)} • ${m.code}</small>
+  </div>
+  <div class="qr" id="qr-${m.code}"></div>
+ </article>`;
+}
+
+function drawMembers() {
+ renderMembers();
+
+ const search=document.getElementById("memberSearch");
+ const filter=document.getElementById("classFilter");
+
+ function update() {
+  const q=search.value.toLowerCase();
+  const cl=filter.value;
+
+  const list=db.members.filter(m=>
+   (m.name+" "+m.code).toLowerCase().includes(q) &&
+   (!cl||m.class===cl)
+  );
+
+  document.getElementById("memberlist").innerHTML=list.map(memberCard).join("");
+
+  list.forEach(m=>{
+   const el=document.getElementById("qr-"+m.code);
+   if(el && window.QRCode) {
+    new QRCode(el,{text:m.code,width:84,height:84});
+   }
+  });
+ }
+
+ search.oninput=update;
+ filter.onchange=update;
+}
+
+function renderMembers() {
+ const list=document.getElementById("memberlist");
+ list.innerHTML=db.members.map(memberCard).join("");
+
+ db.members.forEach(m=>{
+  const el=document.getElementById("qr-"+m.code);
+  if(el && window.QRCode) {
+   new QRCode(el,{text:m.code,width:84,height:84});
+  }
+ });
+}
+
+// ======================================
+// LEMARI ARSIP
+// ======================================
+
+function archivePage() {
+ return `
+ <div class="archivehead">
+  <h3>📁 Arsip MPKOSISKu</h3>
+  <p class="muted">Satu folder untuk seluruh dokumen organisasi.</p>
+ </div>
+
+ <div class="panel">
+  <h3>Tambah arsip</h3>
+
+  <form id="archiveForm">
+   <label>Judul arsip</label>
+   <input name="title" required placeholder="Contoh: Notulensi rapat">
+
+   <label>Kategori</label>
+   <select name="category">
+    <option>Administrasi</option>
+    <option>Surat</option>
+    <option>Notulensi</option>
+    <option>Program Kerja</option>
+    <option>Dokumentasi</option>
+    <option>Lainnya</option>
+   </select>
+
+   <label>Catatan teks</label>
+   <textarea name="note" rows="3" placeholder="Tuliskan isi arsip..."></textarea>
+
+   <label>Upload file (maksimal 2 MB)</label>
+   <input name="file" type="file">
+
+   <button class="btn" style="margin-top:13px">Simpan arsip</button>
+  </form>
+ </div>
+
+ <div class="tools">
+  <input id="archiveSearch" placeholder="Cari arsip...">
+  <select id="archiveFilter">
+   <option value="">Semua kategori</option>
+   <option>Administrasi</option>
+   <option>Surat</option>
+   <option>Notulensi</option>
+   <option>Program Kerja</option>
+   <option>Dokumentasi</option>
+   <option>Lainnya</option>
+  </select>
+ </div>
+
+ <div id="archiveList">${archiveRows()}</div>`;
+}
+
+function bindArchives() {
+ document.getElementById("archiveForm").onsubmit=e=>{
+  e.preventDefault();
+
+  const f=new FormData(e.target);
+  const file=f.get("file");
+  const note=f.get("note").trim();
+
+  if(!note&&(!file||!file.size)) {
+   return notify("Isi catatan atau pilih file.",true);
+  }
+
+  if(file&&file.size>2*1024*1024) {
+   return notify("File terlalu besar. Maksimal 2 MB.",true);
+  }
+
+  const archive={
+   id:crypto.randomUUID(),
+   title:f.get("title").trim(),
+   category:f.get("category"),
+   note,
+   fileName:file?.size?file.name:"",
+   data:"",
+   created:new Date().toISOString()
+  };
+
+  if(file?.size) {
+   const reader=new FileReader();
+
+   reader.onload=()=>{
+    archive.data=reader.result;
+    db.archives.unshift(archive);
+    saveData();
+    refreshArchives();
+    notify("Arsip berhasil disimpan.");
+   };
+
+   reader.readAsDataURL(file);
+  } else {
+   db.archives.unshift(archive);
+   saveData();
+   refreshArchives();
+   notify("Catatan berhasil disimpan.");
+  }
+
+  e.target.reset();
+ };
+
+ document.getElementById("archiveSearch").oninput=refreshArchives;
+ document.getElementById("archiveFilter").onchange=refreshArchives;
+}
+
+function archiveRows() {
+ const q=(document.getElementById("archiveSearch")?.value||"").toLowerCase();
+ const cat=document.getElementById("archiveFilter")?.value||"";
+
+ const list=db.archives.filter(a=>
+  (a.title+" "+a.note).toLowerCase().includes(q) &&
+  (!cat||a.category===cat)
+ );
+
+ return list.map(a=>`
+  <article class="archive">
+   <div>
+    <span class="tag">${esc(a.category)}</span>
+    <b>${esc(a.title)}</b>
+    <small>${new Date(a.created).toLocaleString("id-ID")}</small>
+    ${a.note?`<p>${esc(a.note)}</p>`:""}
+    ${a.fileName?`<small>📎 ${esc(a.fileName)}</small>`:""}
+   </div>
+
+   <div>
+    ${a.data?`<button class="btn soft" onclick="downloadArchive('${a.id}')">Unduh</button>`:""}
+    <button class="btn red" onclick="deleteArchive('${a.id}')">Hapus</button>
+   </div>
+  </article>
+ `).join("")||'<div class="empty">Belum ada arsip.</div>';
+}
+
+function refreshArchives() {
+ document.getElementById("archiveList").innerHTML=archiveRows();
+}
+
+function downloadArchive(id) {
+ const a=db.archives.find(x=>x.id===id);
+ if(!a?.data)return;
+
+ const link=document.createElement("a");
+ link.href=a.data;
+ link.download=a.fileName;
+ link.click();
+}
+
+function deleteArchive(id) {
+ if(!confirm("Hapus arsip ini?"))return;
+
+ db.archives=db.archives.filter(x=>x.id!==id);
+ saveData();
+ refreshArchives();
+}
+
+// ======================================
+// REKAP PRESENSI
+// ======================================
+
+function recapPage() {
+ return `
+ <div class="panel">
+  <h3>Filter rekap</h3>
+  <div class="row">
+   <div>
+    <label>Dari tanggal</label>
+    <input id="from" type="date">
+   </div>
+   <div>
+    <label>Sampai tanggal</label>
+    <input id="to" type="date">
+   </div>
+   <button class="btn" onclick="renderRecap()">Tampilkan</button>
+   <button class="btn soft" onclick="exportCSV()">Ekspor CSV</button>
+  </div>
+ </div>
+
+ <div class="panel" id="recapBody">
+  Pilih rentang tanggal untuk melihat rekap.
+ </div>`;
+}
+
+function recapData() {
+ const from=document.getElementById("from")?.value||"";
+ const to=document.getElementById("to")?.value||"";
+
+ const sessions=db.sessions.filter(s=>
+  (!from||s.date>=from) &&
+  (!to||s.date<=to)
+ );
+
+ return {
+  sessions,
+  records:db.records.filter(r=>sessions.some(s=>s.id===r.session))
+ };
+}
+
+function renderRecap() {
+ const {sessions,records}=recapData();
+
+ const count=status=>records.filter(r=>r.status===status).length;
+
+ document.getElementById("recapBody").innerHTML=`
+ <div class="stats">
+  ${["Hadir","Izin","Sakit","Alfa"].map(s=>`
+   <div class="stat">
+    <small>${s}</small>
+    <strong>${count(s)}</strong>
+   </div>
+  `).join("")}
+ </div>
+
+ <h3>Riwayat kegiatan</h3>
+
+ ${sessions.map(s=>{
+  const rs=records.filter(r=>r.session===s.id);
+
+  return `
+   <div style="padding:13px 0;border-bottom:1px solid #eee">
+    <b>${esc(s.title)}</b>
+    <p class="muted">
+     ${formatDate(s.date)} • ${rs.length} catatan
+     • Hadir ${rs.filter(r=>r.status==="Hadir").length}
+     • Izin ${rs.filter(r=>r.status==="Izin").length}
+     • Sakit ${rs.filter(r=>r.status==="Sakit").length}
+     • Alfa ${rs.filter(r=>r.status==="Alfa").length}
+    </p>
+   </div>`;
+ }).join("")||'<div class="empty">Tidak ada kegiatan.</div>'}`;
+}
+
+function exportCSV() {
+ const {sessions,records}=recapData();
+
+ const rows=[
+  ["Tanggal","Kegiatan","Kode","Nama","Kelas","Status","Metode","Waktu"]
+ ];
+
+ records.forEach(r=>{
+  const s=sessions.find(x=>x.id===r.session);
+  const m=db.members.find(x=>x.code===r.code);
+
+  rows.push([
+   s.date,s.title,r.code,m?.name||"",m?.class||"",
+   r.status,r.method,r.time
+  ]);
+ });
+
+ const csv=rows.map(row=>
+  row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")
+ ).join("\n");
+
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(
+  new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})
+ );
+ link.download="rekap-presensi-mpk-osisku.csv";
+ link.click();
+ URL.revokeObjectURL(link.href);
+}
+
+// ======================================
+// BACKUP DAN RESTORE
+// ======================================
+
+function backupData() {
+ const blob=new Blob([JSON.stringify(db,null,2)],{
+  type:"application/json"
+ });
+
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(blob);
+ link.download="backup-mpk-osisku.json";
+ link.click();
+ URL.revokeObjectURL(link.href);
+}
+
+function restoreData(input) {
+ const file=input.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  try {
+   const data=JSON.parse(reader.result);
+
+   if(!data.members||!data.sessions||!data.records||!data.archives) {
+    throw new Error("File tidak valid");
+   }
+
+   if(!confirm("Pulihkan backup? Data sekarang akan diganti."))return;
+
+   db=data;
+   saveData();
+   shell();
+   notify("Backup berhasil dipulihkan.");
+  } catch {
+   notify("File backup tidak valid.",true);
+  }
+ };
+
+ reader.readAsText(file);
+}
+
+// ======================================
+// MULAI APLIKASI
+// ======================================
+
+shell();
+
+</script>
+</body>
+</html>
